@@ -1,6 +1,9 @@
 package id.ac.upb.asetpinjam.model;
 
+import id.ac.upb.asetpinjam.exception.StatusTidakSahException;
 import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * Satu pengajuan peminjaman aset oleh seorang peminjam pada rentang waktu tertentu.
@@ -58,11 +61,22 @@ public class Peminjaman {
         this.status = status;
     }
 
-    /**
-     * TODO minggu 9: pindahkan ke status baru hanya jika perpindahan sah menurut
-     * docs/aturan-bisnis.md. Jika tidak sah, lempar StatusTidakSahException (dengan pesan jelas).
-     */
+    /** Pindah status hanya jika sah menurut docs/aturan-bisnis.md; kalau tidak, status tidak berubah. */
     public void ubahStatus(StatusPeminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: Peminjaman.ubahStatus");
+        if (!bolehPindah(status, baru)) {
+            throw new StatusTidakSahException(status, baru);
+        }
+        this.status = baru;
+    }
+
+    private static boolean bolehPindah(StatusPeminjaman asal, StatusPeminjaman tujuan) {
+        Set<StatusPeminjaman> tujuanSah = switch (asal) {
+            case DIAJUKAN -> EnumSet.of(StatusPeminjaman.DISETUJUI, StatusPeminjaman.DITOLAK);
+            case DISETUJUI -> EnumSet.of(StatusPeminjaman.DIPINJAM, StatusPeminjaman.DIBATALKAN);
+            case DIPINJAM -> EnumSet.of(StatusPeminjaman.DIKEMBALIKAN, StatusPeminjaman.TERLAMBAT);
+            case TERLAMBAT -> EnumSet.of(StatusPeminjaman.DIKEMBALIKAN);
+            case DITOLAK, DIBATALKAN, DIKEMBALIKAN -> EnumSet.noneOf(StatusPeminjaman.class);
+        };
+        return tujuanSah.contains(tujuan);
     }
 }

@@ -36,3 +36,31 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: sederhana, tidak pernah lebih murah dari flat, tidak turun saat hari bertambah, dan pada hari ke-30 lebih mahal dari flat.
 - Dampak ke kode: `DendaProgresif.hitung`.
 - Tes yang membuktikan: `Minggu05AbstraksiTest.dendaProgresifMemenuhiSyaratMinimal` (tes dosen).
+
+## A-03: DIAJUKAN dan kuota laptop
+- Pertanyaan: Apakah peminjaman berstatus DIAJUKAN dihitung dalam kuota laptop?
+- Keputusan: Tidak. Kuota hanya menghitung DISETUJUI dan DIPINJAM.
+- Alasan: Aturan pasti nomor 5 membatasi kuota pada laptop yang aktif (DISETUJUI atau DIPINJAM). Pengajuan belum tentu disetujui, jadi belum boleh menghabiskan jatah peminjam.
+- Dampak ke kode: `JadwalPeminjaman.dihitungKuota` dan pemeriksaan kuota di `JadwalPeminjaman.ajukan`.
+- Tes yang membuktikan: `Minggu09LanjutanTest.diajukanTidakMenghabiskanKuota` dan `Minggu09LanjutanTest.ajukanGagalKarenaKuotaTidakMengubahJadwal`.
+
+## A-04: status yang masih menempati jadwal
+- Pertanyaan: Apakah peminjaman DITOLAK atau DIBATALKAN masih menempati jadwal aset?
+- Keputusan: Tidak. DIKEMBALIKAN juga tidak. DIAJUKAN, DISETUJUI, DIPINJAM, dan TERLAMBAT tetap menempati jadwal.
+- Alasan: Aset yang ditolak, dibatalkan, atau sudah kembali bebas dipakai orang lain. DIAJUKAN menempati jadwal supaya dua pengajuan pada slot yang sama tidak lolos bersamaan. TERLAMBAT menempati jadwal karena aset masih dipegang peminjam.
+- Dampak ke kode: `JadwalPeminjaman.menempatiJadwal`, dipakai di `JadwalPeminjaman.ajukan`. Method `bentrok` dari Minggu 7 tidak memeriksa status dan sengaja tidak diubah.
+- Tes yang membuktikan: `Minggu09KeputusanTest.ditolakTidakMenempatiJadwal`, `Minggu09KeputusanTest.dibatalkanTidakMenempatiJadwal`, `Minggu09KeputusanTest.diajukanMenempatiJadwalDanBentrokMelempar`, dan `Minggu09LanjutanTest.dikembalikanTidakMenempatiJadwal`.
+
+## A-05: TERLAMBAT dan kuota (celah aturan)
+- Pertanyaan: Laptop berstatus TERLAMBAT masih dipegang peminjam. Apakah dihitung dalam kuota?
+- Keputusan: Tidak, mengikuti aturan pasti yang hanya menyebut DISETUJUI dan DIPINJAM.
+- Alasan: Aturan dosen dipakai tes, jadi saya ikuti. Ini celah yang saya sadari: peminjam yang terlambat bisa mengajukan laptop lagi. Perbaikannya adalah menambahkan TERLAMBAT ke `dihitungKuota`, tetapi itu mengubah aturan pasti.
+- Dampak ke kode: `JadwalPeminjaman.dihitungKuota`.
+- Tes yang membuktikan: `Minggu09LanjutanTest.terlambatTidakDihitungKuota` (mendokumentasikan perilaku saat ini).
+
+## A-06: DIAJUKAN langsung DIBATALKAN
+- Pertanyaan: Bolehkah pengajuan yang belum disetujui langsung dibatalkan?
+- Keputusan: Tidak. Perpindahan itu melempar `StatusTidakSahException` dan status tetap DIAJUKAN.
+- Alasan: Tabel transisi di aturan bisnis hanya mengizinkan DIAJUKAN ke DISETUJUI atau DITOLAK. Keterbatasannya: peminjam tidak bisa menarik pengajuan sendiri sebelum diproses petugas.
+- Dampak ke kode: tabel `TRANSISI` di `Peminjaman.ubahStatus`.
+- Tes yang membuktikan: `Minggu09LanjutanTest.diajukanTidakBisaLangsungDibatalkan` dan `Minggu09KeputusanTest.transisiTidakSahTidakMengubahStatus`.
