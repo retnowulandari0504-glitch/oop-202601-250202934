@@ -5,18 +5,16 @@ sequenceDiagram
     actor U as Peminjam
     participant P as Peminjaman
     participant A as Aset
-    participant J as PemeriksaJadwal
-
+    participant J as JadwalPeminjaman
     U->>P: new Peminjaman(id, peminjam, aset, mulai, selesai)
     U->>A: bisaDipinjam()
     A-->>U: true
-    U->>J: cekBentrok(aset, mulai, selesai)
-
+    U->>J: bentrok(baru)
     alt tidak bentrok (sukses)
         J-->>U: false
-        U->>P: ubahStatus(DIAJUKAN)
+        U->>J: tambah(baru)
     else bentrok
         J-->>U: true
-        U-->>U: tolak pengajuan, tampilkan pesan bentrok
+        U-->>U: tolak pengajuan
     end
 ```
