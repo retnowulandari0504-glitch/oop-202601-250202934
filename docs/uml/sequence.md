@@ -9,7 +9,7 @@ sequenceDiagram
     U->>P: new Peminjaman(id, peminjam, aset, mulai, selesai)
     U->>A: bisaDipinjam()
     A-->>U: true
-    U->>J: bentrok(baru)
+    U->>J: bentrok(peminjamanBaru)
     alt tidak bentrok (sukses)
         J-->>U: false
         U->>J: tambah(baru)
