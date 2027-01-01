@@ -85,3 +85,26 @@ classDiagram
 ```
 
 Paket: `kontrak` (DapatDipinjam, AturanDenda), `model` (Aset, Ruang, Laptop, AlatLab, Peminjam, Peminjaman, enum), `denda` (DendaFlat, DendaProgresif), `katalog` (KatalogAset).
+
+## Kode akhir (minggu 14)
+
+```mermaid
+classDiagram
+    AsetController --> AsetService
+    AsetService --> AsetRepository
+    PeminjamanController --> PeminjamanService
+    PeminjamanService --> PeminjamanRepository
+    PeminjamanService --> AsetRepository
+    PeminjamanService ..> JadwalPeminjaman
+    PeminjamanService --> LayananDenda
+    LayananDenda --> AturanDenda
+    AsetRepository <|.. InMemoryAsetRepository
+    AsetRepository <|.. JdbcAsetRepository
+    PeminjamanRepository <|.. InMemoryPeminjamanRepository
+    PeminjamanRepository <|.. JdbcPeminjamanRepository
+    JdbcAsetRepository --> JdbcAsetDAO
+    JdbcPeminjamanRepository --> JdbcPeminjamanDAO
+    AsetDAO <|.. JdbcAsetDAO
+    PeminjamanDAO <|.. JdbcPeminjamanDAO
+    JdbcAsetDAO ..> AsetFactory
+```

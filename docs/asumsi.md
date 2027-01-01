@@ -64,3 +64,10 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Tabel transisi di aturan bisnis hanya mengizinkan DIAJUKAN ke DISETUJUI atau DITOLAK. Keterbatasannya: peminjam tidak bisa menarik pengajuan sendiri sebelum diproses petugas.
 - Dampak ke kode: tabel `TRANSISI` di `Peminjaman.ubahStatus`.
 - Tes yang membuktikan: `Minggu09LanjutanTest.diajukanTidakBisaLangsungDibatalkan` dan `Minggu09KeputusanTest.transisiTidakSahTidakMengubahStatus`.
+
+## A-07: cara menghitung hari terlambat
+- Pertanyaan: Terlambat kurang dari 24 jam dihitung berapa hari?
+- Keputusan: Setiap periode 24 jam yang sudah dimulai dihitung satu hari.
+- Alasan: Keterlambatan sekecil apa pun tetap berdampak, dan aturannya mudah dihitung.
+- Dampak ke kode: `PeminjamanService.hariTerlambat`.
+- Tes yang membuktikan: `HariTerlambatTest` (di api/src/test, paket peminjaman).
